@@ -32,6 +32,10 @@ if "uploaded_doc_desc" not in st.session_state:
 st.markdown(
     """
     <style>
+    /* Hide Streamlit's default multipage navigation list */
+    [data-testid="stSidebarNav"] {
+        display: none;
+    }
     .block-container {
         max-width: 840px;
         padding-top: 2rem;
@@ -66,12 +70,26 @@ def handle_user_prompt(prompt_text: str) -> None:
 
 
 with st.sidebar:
+    # Top-left Log Out button
+    if st.button("Log Out", icon=":material/logout:", use_container_width=True):
+        for key in [
+            "authenticated",
+            "guest_mode",
+            "username",
+            "session_id",
+            "api_token",
+            "jwt_token",
+            "messages",
+        ]:
+            st.session_state.pop(key, None)
+        st.switch_page("home.py")
+
     st.title("🧠 Adaptive RAG")
     username = st.session_state.get("username", "Guest")
     auth_mode = (
         "Rust BFF (JWT)" if st.session_state.get("authenticated") else "Guest Mode"
     )
-    st.caption(f"Signed in as **{username}** • {auth_mode}")
+    st.markdown(f"Signed in as :red[**{username}**] • {auth_mode}")
 
     if st.session_state.uploaded_doc_name:
         st.badge(f"Indexed: {st.session_state.uploaded_doc_name}", color="green")
@@ -118,19 +136,6 @@ with st.sidebar:
         if not st.session_state.get("authenticated"):
             st.session_state.session_id = f"guest-{uuid.uuid4().hex[:8]}"
         st.rerun()
-
-    if st.button("Sign Out", icon=":material/logout:", use_container_width=True):
-        for key in [
-            "authenticated",
-            "guest_mode",
-            "username",
-            "session_id",
-            "api_token",
-            "jwt_token",
-            "messages",
-        ]:
-            st.session_state.pop(key, None)
-        st.switch_page("home.py")
 
 
 st.header("Adaptive RAG Assistant")

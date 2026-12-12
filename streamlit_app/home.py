@@ -13,6 +13,19 @@ st.set_page_config(
     page_title="Adaptive RAG — Sign In",
     page_icon="🧠",
     layout="centered",
+    initial_sidebar_state="collapsed",
+)
+
+# Hide the multipage sidebar navigation on the login/home screen
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebar"], [data-testid="collapsedControl"] {
+        display: none;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 if st.session_state.get("authenticated") or st.session_state.get("guest_mode"):
@@ -20,6 +33,9 @@ if st.session_state.get("authenticated") or st.session_state.get("guest_mode"):
 
 st.title("🧠 Adaptive RAG Assistant")
 st.caption("Rust Actix-Web Auth Gateway • FastAPI LangGraph Engine • FAISS & MongoDB")
+
+if st.session_state.pop("signup_success", False):
+    st.success("Account creation succeeded! Now you can sign in.")
 
 tab_login, tab_register = st.tabs(["Sign In", "Create Account"])
 
@@ -42,7 +58,7 @@ with tab_login:
                 st.error("Invalid credentials or Rust BFF unavailable.")
 
 with tab_register:
-    with st.form("register_form"):
+    with st.form("register_form", clear_on_submit=True):
         new_user = st.text_input("Choose Username")
         new_pass = st.text_input("Choose Password", type="password")
         if st.form_submit_button("Create Account", use_container_width=True):
@@ -57,9 +73,10 @@ with tab_register:
                         else False
                     )
                 if created:
-                    st.success("Account created! Switch to Sign In to log in.")
+                    st.session_state.signup_success = True
+                    st.rerun()
                 else:
-                    st.error("Registration failed. Please try again.")
+                    st.error("Registration failed or username already exists.")
 
 st.divider()
 if st.button("🚀 Continue as Guest (Instant Demo)", use_container_width=True):
