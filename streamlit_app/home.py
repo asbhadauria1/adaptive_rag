@@ -44,7 +44,7 @@ with tab_login:
         username = st.text_input("Username", placeholder="e.g., alice")
         password = st.text_input("Password", type="password")
         if st.form_submit_button("Sign In", type="primary", use_container_width=True):
-            with st.spinner("Authenticating via Rust BFF..."):
+            with st.spinner("Server is waking up from a cold start — please hold on for up to 2 minutes..."):
                 api_token = get_api_token()
                 jwt = login_user(username, password, api_token) if api_token else None
             if jwt:
@@ -55,7 +55,7 @@ with tab_login:
                 st.session_state.jwt_token = jwt
                 st.switch_page("pages/chat.py")
             else:
-                st.error("Invalid credentials or Rust BFF unavailable.")
+                st.error("Invalid credentials or server unavailable.")
 
 with tab_register:
     with st.form("register_form", clear_on_submit=True):
@@ -65,7 +65,7 @@ with tab_register:
             if not new_user.strip() or not new_pass.strip():
                 st.warning("Username and password are required.")
             else:
-                with st.spinner("Registering account..."):
+                with st.spinner("Server is waking up from a cold start — please hold on for up to 2 minutes..."):
                     api_token = get_api_token()
                     created = (
                         create_user(new_user.strip(), new_pass, api_token)

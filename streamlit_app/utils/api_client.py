@@ -26,7 +26,7 @@ def get_api_token() -> str | None:
     if not RUST_BFF_URL:
         return None
     try:
-        resp = requests.post(f"{RUST_BFF_URL}/api/init", timeout=60)
+        resp = requests.post(f"{RUST_BFF_URL}/api/init", timeout=130)
         if resp.status_code == 200:
             return resp.json().get("api_token")
     except requests.RequestException as e:
@@ -43,7 +43,7 @@ def create_user(username: str, password: str, api_token: str) -> bool:
             f"{RUST_BFF_URL}/api/create_user",
             json={"username": username, "password": password},
             headers={"x-api-token": api_token},
-            timeout=60,
+            timeout=130,
         )
         return resp.status_code == 200
     except requests.RequestException as e:
@@ -60,7 +60,7 @@ def login_user(username: str, password: str, api_token: str) -> str | None:
             f"{RUST_BFF_URL}/api/login",
             json={"username": username, "password": password},
             headers={"x-api-token": api_token},
-            timeout=60,
+            timeout=130,
         )
         if resp.status_code == 200:
             return resp.json().get("jwt")
